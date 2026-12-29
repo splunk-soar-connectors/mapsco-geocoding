@@ -47,7 +47,12 @@ class GeocodingMapsCoConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -72,14 +77,21 @@ class GeocodingMapsCoConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -124,7 +136,9 @@ class GeocodingMapsCoConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = self._base_url + endpoint
@@ -137,7 +151,12 @@ class GeocodingMapsCoConnector(BaseConnector):
                 **kwargs,
             )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error connecting to server: {type(e).__name__}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error connecting to server: {type(e).__name__}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -164,10 +183,14 @@ class GeocodingMapsCoConnector(BaseConnector):
         config = self.get_config()
         api_key = config.get("api_key")
 
-        ret_val, response = self._make_rest_call("/search", action_result, params={"api_key": api_key, "q": address}, headers=None)
+        ret_val, response = self._make_rest_call(
+            "/search", action_result, params={"api_key": api_key, "q": address}, headers=None
+        )
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, "Failed to return lat/long from street address. Check API key.")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Failed to return lat/long from street address. Check API key."
+            )
 
         action_result.add_data(response)
         self.save_progress(f"action_result: {action_result}")
@@ -191,7 +214,9 @@ class GeocodingMapsCoConnector(BaseConnector):
         )
 
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, "Failed to return street address from lat/long. Check API key.")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Failed to return street address from lat/long. Check API key."
+            )
 
         action_result.add_data(response)
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -251,7 +276,9 @@ def main():
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
