@@ -1,4 +1,4 @@
-# File: geocodingmapsco_connector.py
+# This source file is geocodingmapsco_connector.py.
 
 # Copyright (c) Unapproved, 2024-2026
 
@@ -19,7 +19,6 @@ import json
 import phantom.app as phantom
 
 # Usage of the consts file is recommended
-# from geocodingmapsco_consts import *
 import requests
 from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
@@ -146,7 +145,6 @@ class GeocodingMapsCoConnector(BaseConnector):
         try:
             r = request_func(
                 url,
-                # auth=(username, password),  # basic authentication
                 verify=config.get("verify_server_cert", True),
                 **kwargs,
             )

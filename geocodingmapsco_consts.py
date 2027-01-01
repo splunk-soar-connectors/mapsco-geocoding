@@ -1,4 +1,4 @@
-# File: geocodingmapsco_consts.py
+# This source file is geocodingmapsco_consts.py.
 
 # Copyright (c) Unapproved, 2024-2026
 
